@@ -17,9 +17,11 @@ TYPES = {
     ".png": "image/png",
     ".webmanifest": "application/manifest+json",
 }
-# Everything in static/ by its name, the page at /
+# Everything in static/ by its name, the page at /, and the icons a group can be given under /icons/
 STATIC = {f"/{f.name}": (TYPES[f.suffix], f.read_bytes()) for f in STATIC_DIR.iterdir() if f.suffix in TYPES}
 STATIC["/"] = STATIC.pop("/index.html")
+ICONS = sorted(f.stem for f in (STATIC_DIR / "icons").glob("*.svg"))
+STATIC |= {f"/icons/{name}.svg": (TYPES[".svg"], (STATIC_DIR / "icons" / f"{name}.svg").read_bytes()) for name in ICONS}
 JSON = "application/json"
 
 
@@ -28,6 +30,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path  # without any ?query
         if path == "/api/devices":
             self.reply(JSON, json.dumps(store.snapshot()).encode())
+        elif path == "/api/icons":
+            self.reply(JSON, json.dumps(ICONS).encode())
         elif path in STATIC:
             self.reply(*STATIC[path])
         else:

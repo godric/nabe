@@ -38,6 +38,13 @@ def test_serves_the_page_and_api(base_url):
     with pytest.raises(HTTPError, match="404"):
         request(url + "/index.html")
     assert json.loads(request(url + "/api/devices")[2]) == {"devices": [], "groups": []}
+    icons = json.loads(request(url + "/api/icons")[2])
+    assert "laptop" in icons
+    assert icons == sorted(icons)
+    assert request(url + "/icons/laptop.svg")[1] == "image/svg+xml"
+    assert request(url + "/unknown-icon.svg")[1] == "image/svg+xml"
+    with pytest.raises(HTTPError, match="404"):
+        request(url + "/icons/LICENSE")
     with pytest.raises(HTTPError, match="404"):
         request(url + "/nope")
 
