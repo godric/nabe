@@ -39,8 +39,10 @@ def test_serves_the_page_and_api(base_url):
         request(url + "/index.html")
     assert json.loads(request(url + "/api/devices")[2]) == {"devices": [], "groups": []}
     icons = json.loads(request(url + "/api/icons")[2])
-    assert "laptop" in icons
-    assert icons == sorted(icons)
+    assert "laptop" in icons["icons"]
+    assert icons["icons"] == sorted(icons["icons"])
+    assert icons["common"][0] == "laptop"
+    assert set(icons["common"]) <= set(icons["icons"])
     assert request(url + "/icons/laptop.svg")[1] == "image/svg+xml"
     assert request(url + "/unknown-icon.svg")[1] == "image/svg+xml"
     with pytest.raises(HTTPError, match="404"):
@@ -90,3 +92,22 @@ def test_post_wake_rejects_what_isnt_a_mac_and_reports_failures(base_url, monkey
     monkeypatch.setattr(system, "wake", unsendable)
     with pytest.raises(HTTPError, match="500"):
         request(url + "/api/wake", "POST", b'{"mac": "aa:bb:cc:00:00:01"}')
+
+
+def test_icon_search_ranks_names_then_keywords():
+    assert server.search_icons("")[:3] == server.ICONS[:3]
+    assert server.search_icons("printer")[:2] == ["printer", "printer-3d"]
+    # Spaces match the dashes in names
+    assert server.search_icons("robot vacuum")[0] == "robot-vacuum"
+    # Lucide's keywords, after every name that matches
+    assert "air-vent" in server.search_icons("air conditioner")
+    assert server.search_icons(" AIR   conditioner ") == server.search_icons("air conditioner")
+    assert server.search_icons("zzzz") == []
+
+
+def test_icon_files_are_cached_the_rest_is_not(base_url):
+    url, _ = base_url
+    with urllib.request.urlopen(url + "/icons/laptop.svg") as resp:  # noqa: S310
+        assert resp.headers["Cache-Control"] == "max-age=86400"
+    with urllib.request.urlopen(url + "/app.js") as resp:  # noqa: S310
+        assert resp.headers["Cache-Control"] == "no-store"

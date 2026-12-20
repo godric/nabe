@@ -3,6 +3,8 @@
 :root { --bg:#ffffff; --surface-1:#f7f7f8; --surface-2:#f2f2f4; --surface-3:#e9e9ec; --card:#ffffff;
   --line:rgb(0 0 0 / 8%); --line-strong:rgb(0 0 0 / 16%); --fg:#1d1d1f; --muted:#6e6e73; --faint:#8e8e93;
   --accent:#e5352b; --accent-text:#cf2c23; --accent-soft:rgb(229 53 43 / 10%);
+  --c-red:#e5352b; --c-orange:#e07800; --c-yellow:#c99a00; --c-green:#248a3d; --c-teal:#0c8599;
+  --c-blue:#0071e3; --c-indigo:#5856d6; --c-purple:#8944ab; --c-pink:#d6336c;
   --bar:#f2f2f4; --bar-control:#ffffff; --bar-active:#e4e4e8;
   --on:#248a3d; --off:#c7c7cc; --v4:#8944ab; --gua:#0071e3; --ula:#b25000; --ll:#8e8e93;
   --shadow:0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 6%);
@@ -12,12 +14,16 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0b0b0c; --surface-1:#161618;
   --surface-2:#1e1e21; --surface-3:#2a2a2e; --card:#1e1e21; --line:rgb(255 255 255 / 9%); --line-strong:rgb(255 255 255 / 18%);
   --fg:#f5f5f7; --muted:#a1a1a6; --faint:#7c7c80; --accent:#ff453a; --accent-text:#ff453a; --accent-soft:rgb(255 69 58 / 14%);
+  --c-red:#ff453a; --c-orange:#ff9f0a; --c-yellow:#ffd60a; --c-green:#30d158; --c-teal:#40c8e0;
+  --c-blue:#409cff; --c-indigo:#7d7aff; --c-purple:#bf5af2; --c-pink:#ff375f;
   --bar:#161618; --bar-control:#232326; --bar-active:#36363b;
   --on:#30d158; --off:#48484a; --v4:#bf5af2; --gua:#409cff; --ula:#ffb340; --ll:#7c7c80;
   --shadow:0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px rgb(0 0 0 / 28%); color-scheme:dark; } }
 :root[data-theme="dark"] { --bg:#0b0b0c; --surface-1:#161618;
   --surface-2:#1e1e21; --surface-3:#2a2a2e; --card:#1e1e21; --line:rgb(255 255 255 / 9%); --line-strong:rgb(255 255 255 / 18%);
   --fg:#f5f5f7; --muted:#a1a1a6; --faint:#7c7c80; --accent:#ff453a; --accent-text:#ff453a; --accent-soft:rgb(255 69 58 / 14%);
+  --c-red:#ff453a; --c-orange:#ff9f0a; --c-yellow:#ffd60a; --c-green:#30d158; --c-teal:#40c8e0;
+  --c-blue:#409cff; --c-indigo:#7d7aff; --c-purple:#bf5af2; --c-pink:#ff375f;
   --bar:#161618; --bar-control:#232326; --bar-active:#36363b;
   --on:#30d158; --off:#48484a; --v4:#bf5af2; --gua:#409cff; --ula:#ffb340; --ll:#7c7c80;
   --shadow:0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px rgb(0 0 0 / 28%); color-scheme:dark; }
@@ -70,13 +76,47 @@ main { columns:456px; column-gap:12px; padding:0 20px 24px; min-height:70vh; }
   -webkit-mask:var(--icon, url(unknown-icon.svg)) center / contain no-repeat; mask:var(--icon, url(unknown-icon.svg)) center / contain no-repeat; }
 .icon-tile.unset { color:var(--faint); }
 .icon-tile:hover { background:var(--surface-3); color:var(--fg); }
-.icon-picker { position:absolute; z-index:10; display:grid; grid-template-columns:repeat(8, 34px); gap:4px; padding:8px;
-  border:1px solid var(--line-strong); border-radius:14px; background:var(--bg); box-shadow:0 12px 32px rgb(0 0 0 / 28%); }
-.icon-picker button { display:flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border:0;
+/* A colour: the icon in it, on a tile tinted with it */
+[data-color="red"] { --tint:var(--c-red); } [data-color="orange"] { --tint:var(--c-orange); }
+[data-color="yellow"] { --tint:var(--c-yellow); } [data-color="green"] { --tint:var(--c-green); }
+[data-color="teal"] { --tint:var(--c-teal); } [data-color="blue"] { --tint:var(--c-blue); }
+[data-color="indigo"] { --tint:var(--c-indigo); } [data-color="purple"] { --tint:var(--c-purple); }
+[data-color="pink"] { --tint:var(--c-pink); }
+.icon-tile[data-color] { color:var(--tint); background:color-mix(in srgb, var(--tint) 18%, transparent); }
+.icon-tile[data-color]:hover { color:var(--tint); background:color-mix(in srgb, var(--tint) 28%, transparent); }
+/* The box: search, colours, then the icons scrolling in a fixed height, 8 a row */
+.icon-picker { position:absolute; z-index:10; box-sizing:border-box; display:flex; flex-direction:column; gap:8px;
+  padding:8px; border:1px solid var(--line-strong); border-radius:14px; background:var(--bg);
+  box-shadow:0 12px 32px rgb(0 0 0 / 28%); }
+.icon-search { box-sizing:border-box; width:100%; padding:7px 12px; border:1px solid var(--line); border-radius:999px;
+  background:var(--surface-2); color:var(--fg); font-size:13px; }
+.icon-search::placeholder { color:var(--faint); }
+.icon-search:focus { outline:none; border-color:var(--line-strong); }
+.icon-colors { display:flex; justify-content:space-between; padding:0 2px; }
+.icon-colors button, .custom-color { box-sizing:border-box; width:22px; height:22px; padding:0; border:0;
+  border-radius:50%; cursor:pointer; background:var(--tint, var(--surface-3)); box-shadow:inset 0 0 0 1px var(--line); }
+/* The chosen one: a thin ring in its own colour, a little apart from it */
+.icon-colors button[aria-pressed="true"], .custom-color.on {
+  box-shadow:inset 0 0 0 1px var(--line), 0 0 0 2px var(--bg), 0 0 0 3px var(--tint, var(--faint)); }
+/* Any colour: the browser's own picker, behind a rainbow until a colour of its own is chosen, then that colour */
+.custom-color { position:relative; overflow:hidden;
+  background:var(--tint, conic-gradient(#ff453a, #ffd60a, #30d158, #40c8e0, #409cff, #bf5af2, #ff375f, #ff453a)); }
+.custom-color.on { overflow:visible; }
+.custom-color input { position:absolute; inset:0; width:100%; height:100%; padding:0; border:0; opacity:0; cursor:pointer; }
+.icon-scroll { position:relative; height:262px; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; margin-right:-4px; }
+.icon-scroll h4 { margin:2px 2px 6px; color:var(--faint); font-size:11px; font-weight:600; letter-spacing:.02em; }
+.icon-scroll .icon-grid + h4 { margin-top:12px; }
+.icon-grid { display:grid; grid-template-columns:repeat(8, 34px); gap:4px; }
+.icon-grid button { display:flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border:0;
   border-radius:9px; background:none; color:var(--muted); cursor:pointer; }
-.icon-picker button:hover { background:var(--surface-2); color:var(--fg); }
-.icon-picker button[aria-pressed="true"] { background:var(--surface-3); color:var(--fg); }
-.icon-picker .none { grid-column:1 / -1; width:auto; height:30px; font-size:12px; font-weight:500; margin-top:2px; }
+.icon-grid button:hover { background:var(--surface-2); color:var(--fg); }
+.icon-grid button[aria-pressed="true"] { background:var(--surface-3); color:var(--fg); }
+/* Not drawn yet (scrolled past): an empty square, not the question mark */
+.icon-grid .icon[data-src] { background:none; }
+.icon-empty { margin:6px 4px; color:var(--faint); font-size:12px; }
+.icon-picker .none { height:30px; padding:0; border:0; border-radius:9px; background:none; color:var(--muted); cursor:pointer;
+  font-size:12px; font-weight:500; }
+.icon-picker .none:hover { background:var(--surface-2); color:var(--fg); }
 .stack { display:grid; }
 .card { border-top:1px solid var(--line); padding:12px 4px; min-width:0; }
 .handle { margin-left:auto; padding:3px 5px; display:flex; color:var(--faint); fill:currentColor; cursor:grab; opacity:.5;

@@ -40,3 +40,6 @@ ignore = [
   "S101", # assert
   "PLR2004", # magic-value-comparison
 ]
+"scripts/*.py" = [
+  "INP001", # implicit-namespace-package: scripts, run on their own
+]
