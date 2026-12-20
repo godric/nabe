@@ -1,71 +1,123 @@
-:root { --bg:#f7f7f8; --card:#fff; --group:#efeff2; --fg:#1d1d1f; --muted:#6e6e73; --line:#e3e3e6; --accent:#0a66c2;
-  --on:#1a8f3c; --off:#a1a1a6; --v4:#7a4bd1; --gua:#0a66c2; --ula:#b25e00; --ll:#6e6e73; }
+/* After HolyArrs' default theme: near-black (or white) surfaces stepped by lightness, hairline borders, Geist, bold
+   tight headings, pills for controls and chips, and one red accent kept for what's active */
+:root { --bg:#ffffff; --surface-1:#f7f7f8; --surface-2:#f2f2f4; --surface-3:#e9e9ec; --card:#ffffff;
+  --line:rgb(0 0 0 / 8%); --line-strong:rgb(0 0 0 / 16%); --fg:#1d1d1f; --muted:#6e6e73; --faint:#8e8e93;
+  --accent:#e5352b; --accent-text:#cf2c23; --accent-soft:rgb(229 53 43 / 10%);
+  --bar:#f2f2f4; --bar-control:#ffffff; --bar-active:#e4e4e8;
+  --on:#248a3d; --off:#c7c7cc; --v4:#8944ab; --gua:#0071e3; --ula:#b25000; --ll:#8e8e93;
+  --shadow:0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 6%);
+  --font:'Geist Variable','Geist',-apple-system,BlinkMacSystemFont,'SF Pro Text',ui-sans-serif,system-ui,sans-serif;
+  --mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,monospace; }
 /* Dark follows the system unless the page's theme switch says otherwise (data-theme on <html>) */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#111113; --card:#1c1c1f; --group:#17171a; --fg:#f2f2f4;
-  --muted:#9a9aa1; --line:#2c2c30; --accent:#6cb2ff; --on:#3fcf6b; --off:#5c5c62; --v4:#b296f0; --gua:#6cb2ff;
-  --ula:#f0a654; --ll:#9a9aa1; color-scheme:dark; } }
-:root[data-theme="dark"] { --bg:#111113; --card:#1c1c1f; --group:#17171a; --fg:#f2f2f4;
-  --muted:#9a9aa1; --line:#2c2c30; --accent:#6cb2ff; --on:#3fcf6b; --off:#5c5c62; --v4:#b296f0; --gua:#6cb2ff;
-  --ula:#f0a654; --ll:#9a9aa1; color-scheme:dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0b0b0c; --surface-1:#161618;
+  --surface-2:#1e1e21; --surface-3:#2a2a2e; --card:#1e1e21; --line:rgb(255 255 255 / 9%); --line-strong:rgb(255 255 255 / 18%);
+  --fg:#f5f5f7; --muted:#a1a1a6; --faint:#7c7c80; --accent:#ff453a; --accent-text:#ff453a; --accent-soft:rgb(255 69 58 / 14%);
+  --bar:#161618; --bar-control:#232326; --bar-active:#36363b;
+  --on:#30d158; --off:#48484a; --v4:#bf5af2; --gua:#409cff; --ula:#ffb340; --ll:#7c7c80;
+  --shadow:0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px rgb(0 0 0 / 28%); color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#0b0b0c; --surface-1:#161618;
+  --surface-2:#1e1e21; --surface-3:#2a2a2e; --card:#1e1e21; --line:rgb(255 255 255 / 9%); --line-strong:rgb(255 255 255 / 18%);
+  --fg:#f5f5f7; --muted:#a1a1a6; --faint:#7c7c80; --accent:#ff453a; --accent-text:#ff453a; --accent-soft:rgb(255 69 58 / 14%);
+  --bar:#161618; --bar-control:#232326; --bar-active:#36363b;
+  --on:#30d158; --off:#48484a; --v4:#bf5af2; --gua:#409cff; --ula:#ffb340; --ll:#7c7c80;
+  --shadow:0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px rgb(0 0 0 / 28%); color-scheme:dark; }
 :root[data-theme="light"] { color-scheme:light; }
-body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui,-apple-system,sans-serif; }
-header { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:16px; }
-h1 { font-size:20px; margin:0; display:flex; align-items:center; gap:8px; } h1 img { width:26px; height:26px; } .muted { color:var(--muted); }
-#filter { margin-left:auto; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card);
-  color:var(--fg); min-width:200px; }
-#scan-now { padding:4px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg);
-  font:inherit; font-size:13px; cursor:pointer; }
-#scan-now:disabled { color:var(--muted); cursor:default; }
-.theme { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--card); }
-.theme button { border:0; background:none; color:var(--muted); font:inherit; font-size:13px; padding:4px 10px; cursor:pointer; }
-.theme button + button { border-left:1px solid var(--line); }
-.theme button[aria-pressed="true"] { background:var(--group); color:var(--fg); font-weight:600; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 var(--font); -webkit-font-smoothing:antialiased; }
+button, input { font:inherit; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+/* Header: a bar of its own colour across the top, a big bold title, as HolyArrs' page titles, then the status and
+   the controls as pills, in shades that stand out on the bar */
+header { display:flex; gap:10px 14px; align-items:center; flex-wrap:wrap; padding:10px 20px 10px 22px; margin:0 0 20px;
+  background:var(--bar); border-bottom:1px solid var(--line); }
+h1 { font-size:28px; font-weight:700; letter-spacing:-.02em; line-height:1; margin:0 6px 0 0; display:flex;
+  align-items:center; gap:10px; } h1 img { width:30px; height:30px; }
+.muted { color:var(--muted); }
+#summary { font-weight:500; }
+#scan { color:var(--faint); }
+#scan-now { padding:6px 14px; border:1px solid var(--line); border-radius:999px; background:var(--bar-control);
+  color:var(--fg); font-size:13px; font-weight:600; cursor:pointer; transition:background .15s; }
+#scan-now:hover { background:var(--bar-active); }
+#scan-now:disabled { color:var(--faint); cursor:default; background:var(--bar-control); }
+#filter { margin-left:auto; padding:8px 14px 8px 34px; border:1px solid var(--line); border-radius:999px;
+  background:var(--bar-control) no-repeat 13px 50% / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238e8e93' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.8'/%3E%3Cpath d='m10.6 10.6 3.4 3.4'/%3E%3C/svg%3E");
+  color:var(--fg); min-width:240px; }
+#filter::placeholder { color:var(--faint); }
+#filter:focus { outline:none; border-color:var(--line-strong); }
+/* Segmented pill, as HolyArrs' All / Movies / TV shows: the chosen one is a filled pill inside the track */
+.theme { display:flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:999px; background:var(--bar-control); }
+.theme button { border:0; border-radius:999px; background:none; color:var(--muted); font-size:13px; font-weight:500;
+  padding:4px 12px; cursor:pointer; }
+.theme button:hover { color:var(--fg); }
+.theme button[aria-pressed="true"] { background:var(--bar-active); color:var(--fg); font-weight:600; }
+
 /* Masonry: groups flow into as many 456px columns as fit: the narrowest that keeps a full IPv6 address on one line */
-main { columns:456px; column-gap:12px; padding:0 16px 16px; min-height:70vh; }
+main { columns:456px; column-gap:12px; padding:0 20px 24px; min-height:70vh; }
 /* inline-block, not just break-inside: a block's bottom margin can spill over the column break and push the next
    column's first group down */
 .group { display:inline-block; width:100%; box-sizing:border-box; vertical-align:top; break-inside:avoid;
-  background:var(--group); border:1px solid var(--line); border-radius:14px; padding:10px; margin:0 0 12px; }
-.group > .top { margin:0 4px 8px; }
-.group > .top .name { font-size:15px; cursor:text; border-radius:4px; padding:0 3px; margin:0 -3px; }
-.group > .top .name:hover { background:var(--card); }
-.stack { display:grid; gap:8px; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:0; }
-.handle { margin-left:auto; padding:2px 4px; display:flex; color:var(--muted); fill:currentColor; cursor:grab; opacity:.45;
-  border-radius:4px; }
-.card:hover .handle { opacity:1; } .handle:hover { background:var(--group); color:var(--fg); }
+  background:var(--bg); border:1px solid var(--line-strong); border-radius:16px; padding:12px 12px 0; margin:0 0 12px; }
+.group > .top { margin:2px 4px 10px; }
+.group > .top .name { font-size:17px; font-weight:700; letter-spacing:-.01em; cursor:text; border-radius:6px;
+  padding:0 4px; margin:0 -4px; }
+.group > .top .name:hover { background:var(--surface-2); }
+/* Each device is a section of its group's card, under a line, lined up with the group's name */
+/* A group's icon: a tile before its name, a faint question mark until one is chosen; clicking it opens the icons */
+.icon-tile { flex:none; display:flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0;
+  margin:-4px 2px -4px 0; border:0; border-radius:9px; background:var(--surface-2); color:var(--fg); cursor:pointer; }
+/* An icon file as a mask over the text's colour, so it follows the theme like text does */
+.icon { display:block; width:18px; height:18px; background:currentColor;
+  -webkit-mask:var(--icon, url(unknown-icon.svg)) center / contain no-repeat; mask:var(--icon, url(unknown-icon.svg)) center / contain no-repeat; }
+.icon-tile.unset { color:var(--faint); }
+.icon-tile:hover { background:var(--surface-3); color:var(--fg); }
+.icon-picker { position:absolute; z-index:10; display:grid; grid-template-columns:repeat(8, 34px); gap:4px; padding:8px;
+  border:1px solid var(--line-strong); border-radius:14px; background:var(--bg); box-shadow:0 12px 32px rgb(0 0 0 / 28%); }
+.icon-picker button { display:flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; border:0;
+  border-radius:9px; background:none; color:var(--muted); cursor:pointer; }
+.icon-picker button:hover { background:var(--surface-2); color:var(--fg); }
+.icon-picker button[aria-pressed="true"] { background:var(--surface-3); color:var(--fg); }
+.icon-picker .none { grid-column:1 / -1; width:auto; height:30px; font-size:12px; font-weight:500; margin-top:2px; }
+.stack { display:grid; }
+.card { border-top:1px solid var(--line); padding:12px 4px; min-width:0; }
+.handle { margin-left:auto; padding:3px 5px; display:flex; color:var(--faint); fill:currentColor; cursor:grab; opacity:.5;
+  border-radius:8px; }
+.card:hover .handle { opacity:1; } .handle:hover { background:var(--surface-3); color:var(--fg); }
 .handle:active { cursor:grabbing; }
-/* Wake: an icon button like the copy ones, faint until hovered */
-.wake { margin-left:auto; padding:2px; border:0; border-radius:4px; background:none; color:var(--muted);
-  display:flex; cursor:pointer; opacity:.6; }
-.wake:hover { opacity:1; background:var(--group); color:var(--fg); } .wake:disabled { cursor:default; }
+/* Wake: an icon button like the copy ones, faint until hovered; red on hover, the one action that does something */
+.wake { margin-left:auto; padding:4px; border:0; border-radius:8px; background:none; color:var(--faint);
+  display:flex; cursor:pointer; opacity:.7; }
+.wake:hover { opacity:1; background:var(--accent-soft); color:var(--accent-text); } .wake:disabled { cursor:default; }
 .wake + .handle { margin-left:0; }
 /* Copy buttons: always shown, faint until hovered; a "Copied" bubble rises above them */
-.copy { flex:none; box-sizing:border-box; width:18px; height:18px; padding:0; margin-left:2px; border:0; border-radius:4px;
-  background:none; color:var(--muted); display:inline-flex; align-items:center; justify-content:center; line-height:0;
-  vertical-align:middle; align-self:center; opacity:.6; }
+.copy { flex:none; box-sizing:border-box; width:18px; height:18px; padding:0; margin-left:2px; border:0; border-radius:5px;
+  background:none; color:var(--faint); display:inline-flex; align-items:center; justify-content:center; line-height:0;
+  vertical-align:middle; align-self:center; opacity:.6; cursor:pointer; }
 .copy svg { display:block; }
-.copy:hover { opacity:1; background:var(--group); color:var(--fg); }
-.toast { position:fixed; transform:translate(-50%, -100%); margin-top:-4px; padding:2px 8px; border-radius:6px;
-  background:var(--fg); color:var(--bg); font:600 11px system-ui,sans-serif; pointer-events:none;
+.copy:hover { opacity:1; background:var(--surface-3); color:var(--fg); }
+.toast { position:fixed; transform:translate(-50%, -100%); margin-top:-4px; padding:3px 10px; border-radius:999px;
+  background:var(--fg); color:var(--bg); font:600 11px var(--font); pointer-events:none;
   animation:toast 1s ease-out forwards; }
 @keyframes toast { 0% { opacity:0; translate:0 4px; } 15%, 70% { opacity:1; translate:0 0; } 100% { opacity:0; translate:0 -4px; } }
 .card.dragging { opacity:.4; }
 .drop { outline:2px solid var(--accent); outline-offset:2px; }
 .top { display:flex; gap:8px; align-items:center; min-width:0; }
-.dot { width:9px; height:9px; border-radius:50%; background:var(--off); flex:none; } .on > .top .dot { background:var(--on); }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--off); flex:none; }
+.on > .top .dot { background:var(--on); }
 .name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.card .name { font-weight:500; } .unnamed { color:var(--muted); }
-.name-edit { font:inherit; font-size:15px; font-weight:600; color:var(--fg); background:var(--card);
-  border:1px solid var(--accent); border-radius:6px; padding:1px 6px; min-width:0; flex:1; }
-.tag { font-size:11px; padding:1px 6px; border-radius:6px; border:1px solid var(--line); color:var(--muted); white-space:nowrap; }
-.tags { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 6px 17px; }
-.tag.proto { color:var(--accent); border-color:var(--accent); }
-.mac { font:12px ui-monospace,monospace; color:var(--muted); margin:2px 0 6px 17px; overflow-wrap:anywhere; }
-ul { list-style:none; margin:0; padding:0 0 0 17px; }
+.card .name { font-size:15px; font-weight:600; letter-spacing:-.01em; } .unnamed { color:var(--faint); }
+.name-edit { font-size:17px; font-weight:700; color:var(--fg); background:var(--card);
+  border:1px solid var(--accent); border-radius:8px; padding:1px 8px; min-width:0; flex:1; }
+/* Chips: filled pills, no border */
+.tag { font-size:11px; font-weight:500; padding:2px 8px; border-radius:999px; background:var(--surface-3); color:var(--muted);
+  white-space:nowrap; }
+.tags { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 8px 16px; }
+/* How it answered: the same pill, outlined, so it reads apart from the device's traits without taking the red */
+.tag.proto { color:var(--fg); background:none; box-shadow:inset 0 0 0 1px var(--line-strong); font-weight:600; }
+.mac { font:12px var(--mono); color:var(--muted); margin:3px 0 8px 16px; overflow-wrap:anywhere; }
+ul { list-style:none; margin:0; padding:0 0 0 16px; }
 /* Labels, values and times are in different fonts and sizes: lined up on their baseline, not their tops */
-li { display:flex; align-items:baseline; gap:6px; font:12px/1.7 ui-monospace,monospace; }
-li > span:first-child { width:44px; flex:none; font-family:system-ui,sans-serif; font-size:11px; }
+li { display:flex; align-items:baseline; gap:6px; font:12px/1.75 var(--mono); }
+li > span:first-child { width:46px; flex:none; font-family:var(--font); font-size:11px; font-weight:500; color:var(--muted); }
 /* The value is only as wide as its text, wrapping when it doesn't fit (long mDNS names, narrow screens): stretched,
    a double-click in the blank after it would select on into the next card. The copy button follows it */
 li .addr { flex:0 1 auto; min-width:0; overflow-wrap:anywhere; }
@@ -74,13 +126,14 @@ li > .copy-col { flex:none; display:flex; align-self:stretch; align-items:flex-s
 li > .copy-col .copy { margin:1px 0 0; }
 /* When each address was last seen, at the right edge; it fills the blank after the copy button and can't be selected,
    so a double-click there selects nothing instead of running on into the next card */
-li .seen { flex:1 0 auto; text-align:right; white-space:nowrap; color:var(--muted); font-family:system-ui,sans-serif; font-size:11px; }
-/* Service types: boxes, with real spaces between them so a copied selection keeps them apart, each with its own copy
+li .seen { flex:1 0 auto; text-align:right; white-space:nowrap; color:var(--faint); font-family:var(--font); font-size:11px; }
+/* Service types: pills, with real spaces between them so a copied selection keeps them apart, each with its own copy
    button */
-.type { display:inline-block; padding:0 1px 0 5px; margin:1px 0; border:1px solid var(--line); border-radius:5px;
-  line-height:1.45; }
+.type { display:inline-block; padding:0 2px 0 7px; margin:1px 0; border-radius:999px; background:var(--surface-2);
+  line-height:1.55; }
 .type .copy { width:16px; height:16px; margin:-2px 0 0 1px; }
-.ipv4 { color:var(--v4); } .global { color:var(--gua); } .ula { color:var(--ula); } .link-local { color:var(--ll); }
+li > span.ipv4 { color:var(--v4); } li > span.global { color:var(--gua); } li > span.ula { color:var(--ula); }
+li > span.link-local { color:var(--ll); }
 .old { opacity:.5; }
 /* An empty last line in each card: a triple-click selects a line with its line break, which on a card's last row
    would otherwise end in the next group */

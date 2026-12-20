@@ -161,3 +161,13 @@ def test_reverse_dns_names_and_tags_the_device():
 
     dev = store.snapshot(now=1010)["devices"][0]
     assert (dev["name"], dev["seen_via"]) == ("printer.home", ["rDNS"])
+
+
+def test_layout_keeps_an_icon_only_when_its_a_name():
+    groups = [
+        {"id": "a", "name": "Laptop", "members": [MAC], "icon": "laptop"},
+        {"id": "b", "members": ["00:00:5e:00:53:02"], "icon": "<svg onload=alert(1)>"},
+        {"id": "c", "members": ["00:00:5e:00:53:03"], "icon": 3},
+    ]
+    store.save_layout({"groups": groups})
+    assert [g.get("icon") for g in store.layout["groups"]] == ["laptop", None, None]

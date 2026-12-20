@@ -16,6 +16,11 @@ const COPY_ICON = '<svg viewBox="0.5 0.5 15 15" width="12" height="12" aria-hidd
   'stroke-width="1.6"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.5v-.2A1.8 1.8 0 0 0 8.7 1.5H3.3A1.8 1.8 0 0 0 1.5 3.3v5.4a1.8 1.8 0 0 0 1.8 1.8h.2"/></svg>';
 const copyButton = text => `<span class="copy-col"><button type="button" class="copy" data-copy="${esc(text)}" title="Copy" ` +
   `aria-label="Copy ${esc(text)}">${COPY_ICON}</button></span>`;
+// Group icons: the names of the files in icons/ (GET api/icons), each drawn in the text's colour by a CSS mask; a
+// question mark until one is chosen
+let icons = [];
+const hasIcon = name => icons.includes(name);
+const iconHtml = name => `<span class="icon"${hasIcon(name) ? ` style="--icon:url('icons/${name}.svg')"` : ""}></span>`;
 const newId = () => crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
 let devices = [], groups = [], probe = {}, probeInterval = 0, busy = false;
 
@@ -68,8 +73,9 @@ function render() {
   document.getElementById("summary").textContent = `${devices.filter(d => d.online).length} online, ${devices.length} seen`;
   renderScan();
   document.getElementById("list").innerHTML = shown.map(g => `
-    <section class="group ${g.devs.some(d => d.online) ? "on" : ""}" data-group="${esc(g.id)}">
-      <div class="top"><span class="dot"></span>
+    <section class="group" data-group="${esc(g.id)}">
+      <div class="top"><button type="button" class="icon-tile ${hasIcon(g.icon) ? "" : "unset"}" data-pick-icon="${esc(g.id)}"
+          title="${hasIcon(g.icon) ? "Change the icon" : "Choose an icon"}" aria-label="Icon">${iconHtml(g.icon)}</button>
         <span class="name ${g.title ? "" : "unnamed"}" data-rename="${esc(g.id)}" title="Click to rename">${esc(g.title || "Unknown")}</span></div>
       <div class="stack">${g.devs.map(cardHtml).join("")}</div>
     </section>`).join("");
@@ -131,6 +137,43 @@ document.addEventListener("click", e => {
   input.addEventListener("keydown", e => { if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); });
   input.addEventListener("blur", () => finish(true));
 });
+
+// Choosing a group's icon: a grid of them under the button (above when there's no room), placed on the page so it
+// scrolls along; a choice, Escape or a click elsewhere closes it
+let picker = null;
+const closePicker = () => { picker?.remove(); picker = null; };
+document.addEventListener("click", async e => {
+  const choice = e.target.closest("[data-icon]");
+  if (choice && picker) {
+    const g = savedGroup(picker.dataset.group);
+    if (choice.dataset.icon) g.icon = choice.dataset.icon; else delete g.icon;
+    closePicker();
+    await save();
+    return;
+  }
+  const el = e.target.closest("[data-pick-icon]");
+  if (picker && (!el || picker.dataset.group === el.dataset.pickIcon) && !e.target.closest(".icon-picker")) {
+    closePicker();
+    return;
+  }
+  if (!el) return;
+  closePicker();
+  const id = el.dataset.pickIcon;
+  const current = groups.find(g => g.id === id)?.icon;
+  picker = Object.assign(document.createElement("div"), {className: "icon-picker"});
+  picker.dataset.group = id;
+  picker.setAttribute("role", "dialog");
+  picker.setAttribute("aria-label", "Icons");
+  picker.innerHTML = icons.map(n => `<button type="button" data-icon="${esc(n)}" title="${esc(n)}" aria-label="${esc(n)}"
+    aria-pressed="${n === current}">${iconHtml(n)}</button>`).join("") +
+    (hasIcon(current) ? '<button type="button" class="none" data-icon="">Remove the icon</button>' : "");
+  document.body.append(picker);
+  const box = el.getBoundingClientRect(), w = picker.offsetWidth, h = picker.offsetHeight;
+  picker.style.left = `${scrollX + Math.max(8, Math.min(box.left, innerWidth - w - 8))}px`;
+  picker.style.top = `${scrollY + (box.bottom + 6 + h > innerHeight ? Math.max(8, box.top - h - 6) : box.bottom + 6)}px`;
+  (picker.querySelector('[aria-pressed="true"]') || picker.querySelector("button")).focus({preventScroll: true});
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePicker(); });
 
 // Moving devices between groups by drag and drop
 let dragged = null;
@@ -233,3 +276,4 @@ setTheme(document.documentElement.dataset.theme || "auto");
 
 document.getElementById("filter").addEventListener("input", render);
 refresh(); setInterval(refresh, 15000);
+fetch("api/icons").then(r => r.json()).then(list => { icons = list; render(); }).catch(() => {});

@@ -3,6 +3,20 @@
 All notable changes to Nabe. Versions follow [Semantic Versioning](https://semver.org); each is published as
 `ghcr.io/godric/nabe:<version>`.
 
+## Unreleased
+
+### Added
+
+- Groups have an icon (a laptop, a router, a printer, ...), from a set of Lucide icons: a question mark until one is
+  chosen, click it to choose.
+- `uv run dev.py` runs Nabe on a made-up LAN, with the host side faked, for working on the page anywhere (macOS
+  included).
+
+### Changed
+
+- A new look, after HolyArrs: a header bar, pill controls and chips, and each device a section of its group's
+  card instead of a card inside it. Groups no longer have an online dot of their own.
+
 ## 0.1.4 - 2026-11-22
 
 ### Changed
