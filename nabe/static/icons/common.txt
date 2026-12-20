@@ -1,0 +1,52 @@
+# The icons the picker offers first, before all of Lucide's: one name per line, in this order (a # starts a comment).
+# Computers, phones and screens
+laptop
+monitor
+pc-case
+tablet
+smartphone
+tablet-smartphone
+phone
+watch
+headphones
+tv
+projector
+cast
+speaker
+radio
+gamepad-2
+camera
+cctv
+printer
+printer-3d
+# Network and hardware
+router
+wifi
+network
+satellite-dish
+server
+hard-drive
+cpu
+memory-stick
+usb
+circuit-board
+box
+bot
+# Home
+lightbulb
+plug
+battery-charging
+fan
+air-vent
+thermometer
+lock
+bell
+shield
+solar-panel
+sun-medium
+refrigerator
+washing-machine
+microwave
+robot-vacuum
+car
+house

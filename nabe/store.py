@@ -15,8 +15,9 @@ from nabe.system import kind
 # Neighbor states confirmed lately; STALE entries linger for hours after a device leaves
 ACTIVE = {"REACHABLE", "DELAY", "PROBE", "PERMANENT", "SELF"}
 ORDER = {"ipv4": 0, "global": 1, "ula": 2, "link-local": 3}
-# A group's icon, by its name in the page's icon set
-ICON_NAME = re.compile(r"[a-z0-9-]{1,40}")
+# A group's icon and colour, by their names in the page's icon set and palette, or a colour of its own as #rrggbb
+NAME = re.compile(r"[a-z0-9-]{1,40}")
+HEX = re.compile(r"#[0-9a-f]{6}")
 
 lock = threading.Lock()
 # mac -> {"router", "addresses": {addr: {"first_seen", "last_seen", "state"}}, "names": {"<kind>:<value>": last_seen}}
@@ -108,15 +109,18 @@ def set_names(found, netbios, by_addr, self_mac, now=None):
 
 
 def save_layout(new):
-    """Replace the groups edited in the page, keeping only well-formed ones, and an icon only if it's a name of one."""
+    """Replace the groups edited in the page, keeping only well-formed ones, an icon only if it's a name and a colour
+    only if it's a name or #rrggbb."""
     groups = []
     for g in new["groups"]:
         if not g.get("members"):
             continue
         members = [str(m).lower() for m in g["members"]]
         group = {"id": str(g["id"]), "name": str(g.get("name", "")).strip(), "members": members}
-        if isinstance(icon := g.get("icon"), str) and ICON_NAME.fullmatch(icon):
+        if isinstance(icon := g.get("icon"), str) and NAME.fullmatch(icon):
             group["icon"] = icon
+        if isinstance(color := g.get("color"), str) and (NAME.fullmatch(color) or HEX.fullmatch(color.lower())):
+            group["color"] = color.lower()
         groups.append(group)
     with lock:
         layout["groups"] = groups

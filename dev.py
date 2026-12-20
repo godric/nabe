@@ -88,7 +88,8 @@ OFFLINE = {
     "f2:6b:0a:3e:91:c4": (52, ["192.168.1.112", "fe80::f06b:aff:fe3e:91c4"], None),
 }
 
-# Groups and icons for a first start (no layout.json yet): the laptop's two MACs together, a question mark left on some
+# Groups, icons and colours for a first start (no layout.json yet): the laptop's two MACs together, a question mark
+# left on some
 LAYOUT = {
     "groups": [
         {
@@ -96,14 +97,15 @@ LAYOUT = {
             "name": "Studio laptop",
             "members": ["3c:22:fb:12:34:56", "a4:83:e7:65:43:21"],
             "icon": "laptop",
+            "color": "blue",
         },
         {"id": "self", "name": "", "members": [SELF_MAC], "icon": "server"},
-        {"id": "gateway", "name": "", "members": ["f4:92:bf:00:00:01"], "icon": "router"},
+        {"id": "gateway", "name": "", "members": ["f4:92:bf:00:00:01"], "icon": "router", "color": "green"},
         {"id": "nas", "name": "", "members": ["00:11:32:aa:bb:01"], "icon": "hard-drive"},
         {"id": "phone", "name": "", "members": ["7a:1d:4e:9c:2b:80"], "icon": "smartphone"},
-        {"id": "speaker", "name": "", "members": ["54:60:09:ab:cd:ef"], "icon": "speaker"},
+        {"id": "speaker", "name": "", "members": ["54:60:09:ab:cd:ef"], "icon": "speaker", "color": "orange"},
         {"id": "printer", "name": "", "members": ["30:05:5c:11:22:33"], "icon": "printer"},
-        {"id": "gaming", "name": "", "members": ["e0:63:da:77:88:99"], "icon": "gamepad-2"},
+        {"id": "gaming", "name": "", "members": ["e0:63:da:77:88:99"], "icon": "gamepad-2", "color": "purple"},
     ],
 }
 

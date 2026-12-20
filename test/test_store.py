@@ -163,11 +163,14 @@ def test_reverse_dns_names_and_tags_the_device():
     assert (dev["name"], dev["seen_via"]) == ("printer.home", ["rDNS"])
 
 
-def test_layout_keeps_an_icon_only_when_its_a_name():
+def test_layout_keeps_an_icon_and_a_colour_only_when_well_formed():
     groups = [
-        {"id": "a", "name": "Laptop", "members": [MAC], "icon": "laptop"},
-        {"id": "b", "members": ["00:00:5e:00:53:02"], "icon": "<svg onload=alert(1)>"},
-        {"id": "c", "members": ["00:00:5e:00:53:03"], "icon": 3},
+        {"id": "a", "name": "Laptop", "members": [MAC], "icon": "laptop", "color": "blue"},
+        {"id": "b", "members": ["00:00:5e:00:53:02"], "icon": "<svg onload=alert(1)>", "color": "red; x:y"},
+        {"id": "c", "members": ["00:00:5e:00:53:03"], "icon": 3, "color": None},
+        {"id": "d", "members": ["00:00:5e:00:53:04"], "color": "#1A2B3C"},
+        {"id": "e", "members": ["00:00:5e:00:53:05"], "color": "#12345"},
     ]
     store.save_layout({"groups": groups})
-    assert [g.get("icon") for g in store.layout["groups"]] == ["laptop", None, None]
+    kept = [(g.get("icon"), g.get("color")) for g in store.layout["groups"]]
+    assert kept == [("laptop", "blue"), (None, None), (None, None), (None, "#1a2b3c"), (None, None)]

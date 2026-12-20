@@ -16,10 +16,15 @@ const COPY_ICON = '<svg viewBox="0.5 0.5 15 15" width="12" height="12" aria-hidd
   'stroke-width="1.6"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 3.5v-.2A1.8 1.8 0 0 0 8.7 1.5H3.3A1.8 1.8 0 0 0 1.5 3.3v5.4a1.8 1.8 0 0 0 1.8 1.8h.2"/></svg>';
 const copyButton = text => `<span class="copy-col"><button type="button" class="copy" data-copy="${esc(text)}" title="Copy" ` +
   `aria-label="Copy ${esc(text)}">${COPY_ICON}</button></span>`;
-// Group icons: the names of the files in icons/ (GET api/icons), each drawn in the text's colour by a CSS mask; a
-// question mark until one is chosen
-let icons = [];
-const hasIcon = name => icons.includes(name);
+// Group icons: Lucide's, a file each in icons/ (GET api/icons lists them, and the common ones offered first), each
+// drawn in the text's colour by a CSS mask; a question mark until one is chosen. And a colour from the palette, which
+// tints the icon and its tile
+let icons = new Set(), commonIcons = [];
+const COLORS = ["red", "orange", "yellow", "green", "teal", "blue", "indigo", "purple", "pink"];
+// Or any colour, from the browser's colour picker, kept as #rrggbb
+const isHex = c => /^#[0-9a-f]{6}$/.test(c || "");
+const colorAttrs = c => COLORS.includes(c) ? `data-color="${c}"` : isHex(c) ? `data-color="custom" style="--tint:${c}"` : "";
+const hasIcon = name => icons.has(name);
 const iconHtml = name => `<span class="icon"${hasIcon(name) ? ` style="--icon:url('icons/${name}.svg')"` : ""}></span>`;
 const newId = () => crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
 let devices = [], groups = [], probe = {}, probeInterval = 0, busy = false;
@@ -75,6 +80,7 @@ function render() {
   document.getElementById("list").innerHTML = shown.map(g => `
     <section class="group" data-group="${esc(g.id)}">
       <div class="top"><button type="button" class="icon-tile ${hasIcon(g.icon) ? "" : "unset"}" data-pick-icon="${esc(g.id)}"
+          ${colorAttrs(g.color)}
           title="${hasIcon(g.icon) ? "Change the icon" : "Choose an icon"}" aria-label="Icon">${iconHtml(g.icon)}</button>
         <span class="name ${g.title ? "" : "unnamed"}" data-rename="${esc(g.id)}" title="Click to rename">${esc(g.title || "Unknown")}</span></div>
       <div class="stack">${g.devs.map(cardHtml).join("")}</div>
@@ -138,17 +144,65 @@ document.addEventListener("click", e => {
   input.addEventListener("blur", () => finish(true));
 });
 
-// Choosing a group's icon: a grid of them under the button (above when there's no room), placed on the page so it
-// scrolls along; a choice, Escape or a click elsewhere closes it
-let picker = null;
-const closePicker = () => { picker?.remove(); picker = null; };
+// Choosing a group's icon and colour: a box under the icon (above when there's no room), placed on the page so it
+// scrolls along. A search field (names, then Lucide's keywords, asked of the server; Enter takes the first), the
+// colours, then the icons, scrolling: the common ones, then all of them. Icons are only drawn once scrolled into view,
+// as there are thousands. Choosing an icon, Escape or a click elsewhere closes it; a colour applies at once
+let picker = null, undrawn = [];
+const closePicker = () => { picker?.remove(); picker = null; undrawn = []; };
+const iconButton = (n, current) => `<button type="button" data-icon="${esc(n)}" title="${esc(n)}" aria-label="${esc(n)}"
+  aria-pressed="${n === current}"><span class="icon" data-src="icons/${esc(n)}.svg"></span></button>`;
+const iconGrid = (names, current) => `<div class="icon-grid">${names.map(n => iconButton(n, current)).join("")}</div>`;
+
+// A colour for the open picker's group: a name from the palette, #rrggbb, or none (""). A device on its own gets a
+// group of its own, with a new id, the one to change from now on
+async function setColor(color) {
+  const g = savedGroup(picker.dataset.group);
+  picker.dataset.group = g.id;
+  if (color) g.color = color; else delete g.color;
+  picker.querySelectorAll("button[data-color]").forEach(b => b.setAttribute("aria-pressed", b.dataset.color === color));
+  const label = picker.querySelector(".custom-color");
+  label.classList.toggle("on", isHex(color));
+  if (isHex(color)) label.style.setProperty("--tint", color); else label.style.removeProperty("--tint");
+  await save();
+}
+
+function fillPicker(list, query) {
+  const current = groups.find(g => g.id === picker.dataset.group)?.icon;
+  const scroll = picker.querySelector(".icon-scroll");
+  scroll.innerHTML = query
+    ? (list.length ? iconGrid(list, current) : '<p class="icon-empty">No icon by that name</p>')
+    : `<h4>Common</h4>${iconGrid(commonIcons, current)}<h4>All icons</h4>${iconGrid(list, current)}`;
+  scroll.scrollTop = 0;
+  undrawn = [...scroll.querySelectorAll(".icon[data-src]")];
+  drawShown();
+}
+// Draws the icons in view, or nearly (a few rows either side), leaving the others for when they scroll in
+function drawShown() {
+  const scroll = picker?.querySelector(".icon-scroll");
+  if (!scroll) return;
+  const top = scroll.scrollTop - 120, bottom = scroll.scrollTop + scroll.clientHeight + 120;
+  undrawn = undrawn.filter(el => {
+    const y = el.parentElement.offsetTop;  // Within the scrolling area, its offset parent
+    if (y < top || y > bottom) return true;
+    el.style.setProperty("--icon", `url('${el.dataset.src}')`);
+    delete el.dataset.src;
+    return false;
+  });
+}
+
 document.addEventListener("click", async e => {
-  const choice = e.target.closest("[data-icon]");
-  if (choice && picker) {
+  const choice = e.target.closest(".icon-picker [data-icon]");
+  if (choice) {
     const g = savedGroup(picker.dataset.group);
     if (choice.dataset.icon) g.icon = choice.dataset.icon; else delete g.icon;
     closePicker();
     await save();
+    return;
+  }
+  const swatch = e.target.closest(".icon-picker button[data-color]");
+  if (swatch) {
+    await setColor(swatch.dataset.color);
     return;
   }
   const el = e.target.closest("[data-pick-icon]");
@@ -159,19 +213,47 @@ document.addEventListener("click", async e => {
   if (!el) return;
   closePicker();
   const id = el.dataset.pickIcon;
-  const current = groups.find(g => g.id === id)?.icon;
+  const group = groups.find(g => g.id === id);
   picker = Object.assign(document.createElement("div"), {className: "icon-picker"});
   picker.dataset.group = id;
   picker.setAttribute("role", "dialog");
-  picker.setAttribute("aria-label", "Icons");
-  picker.innerHTML = icons.map(n => `<button type="button" data-icon="${esc(n)}" title="${esc(n)}" aria-label="${esc(n)}"
-    aria-pressed="${n === current}">${iconHtml(n)}</button>`).join("") +
-    (hasIcon(current) ? '<button type="button" class="none" data-icon="">Remove the icon</button>' : "");
+  picker.setAttribute("aria-label", "Icon and colour");
+  picker.innerHTML = '<input class="icon-search" type="search" placeholder="Search icons" aria-label="Search icons" ' +
+    'autocomplete="off" spellcheck="false">' +
+    '<div class="icon-colors" role="group" aria-label="Colour">' +
+    [["", "No colour"], ...COLORS.map(c => [c, c])].map(([c, label]) => `<button type="button" data-color="${c}"
+      title="${label}" aria-label="${label}" aria-pressed="${(group?.color || "") === c}"></button>`).join("") +
+    `<label class="custom-color${isHex(group?.color) ? " on" : ""}" title="Any colour"
+      ${isHex(group?.color) ? `style="--tint:${group.color}"` : ""}><input type="color" aria-label="Any colour"
+      value="${isHex(group?.color) ? group.color : "#7d7aff"}"></label></div>` +
+    '<div class="icon-scroll"></div>' +
+    (hasIcon(group?.icon) ? '<button type="button" class="none" data-icon="">Remove the icon</button>' : "");
+  picker.querySelector(".icon-scroll").addEventListener("scroll", drawShown, {passive: true});
+  // Any colour: shown on the tile while it's being picked, kept once the browser's picker closes
+  const custom = picker.querySelector(".custom-color input");
+  custom.addEventListener("input", () => {
+    const tile = document.querySelector(`[data-pick-icon="${CSS.escape(picker.dataset.group)}"]`);
+    tile?.setAttribute("data-color", "custom");
+    tile?.style.setProperty("--tint", custom.value);
+  });
+  custom.addEventListener("change", () => setColor(custom.value));
   document.body.append(picker);
+  fillPicker([...icons], "");
+  const search = picker.querySelector(".icon-search");
+  let timer = 0, asked = 0;
+  search.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const q = search.value.trim(), n = ++asked;
+      const list = q ? (await (await fetch(`api/icons?q=${encodeURIComponent(q)}`)).json()).icons : [...icons];
+      if (n === asked && picker) fillPicker(list, q);  // Only the latest answer, and only if still open
+    }, 120);
+  });
+  search.addEventListener("keydown", e => { if (e.key === "Enter") picker.querySelector(".icon-scroll [data-icon]")?.click(); });
   const box = el.getBoundingClientRect(), w = picker.offsetWidth, h = picker.offsetHeight;
   picker.style.left = `${scrollX + Math.max(8, Math.min(box.left, innerWidth - w - 8))}px`;
   picker.style.top = `${scrollY + (box.bottom + 6 + h > innerHeight ? Math.max(8, box.top - h - 6) : box.bottom + 6)}px`;
-  (picker.querySelector('[aria-pressed="true"]') || picker.querySelector("button")).focus({preventScroll: true});
+  search.focus({preventScroll: true});
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closePicker(); });
 
@@ -276,4 +358,5 @@ setTheme(document.documentElement.dataset.theme || "auto");
 
 document.getElementById("filter").addEventListener("input", render);
 refresh(); setInterval(refresh, 15000);
-fetch("api/icons").then(r => r.json()).then(list => { icons = list; render(); }).catch(() => {});
+fetch("api/icons").then(r => r.json()).then(r => { icons = new Set(r.icons); commonIcons = r.common; render(); })
+  .catch(() => {});

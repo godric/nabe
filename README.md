@@ -33,7 +33,7 @@ whether the NAS is really asleep.
   it answered, and the services it announces over mDNS, by name and type (`_airplay._tcp`, `_ssh._tcp`, ...). It's
   a debugging page: everything is shown as it was seen, nothing is hidden or renamed.
 - **Groups:** every device sits in a group, alone by default. Drag devices together (a computer's Ethernet and Wi-Fi
-  MACs, a phone's rotating private MACs), rename the group and give it an icon.
+  MACs, a phone's rotating private MACs), rename the group and give it an icon and a colour.
 - **Memory:** addresses, names and services are kept until they haven't been seen for 7 days, so a device that's
   asleep or gone shows when it was last seen.
 - **Wake-on-LAN:** every device gets a Wake button (a device that just shut down still shows online for a few
@@ -81,8 +81,10 @@ The container runs as root, as `ping` and Wake-on-LAN need raw sockets.
 - `store.py`: what was seen, by MAC, the groups, and what the API returns
 - `server.py` and `static/`: the page (`/`), `GET /api/devices`, `PUT /api/layout`, `POST /api/probe` and
   `POST /api/wake` (`{"mac": ...}`)
-- `static/icons/`: the icons a group can be given, one SVG file each, from [Lucide](https://lucide.dev) (ISC, see its
-  `LICENSE`); a file dropped in there is offered too, its name listed by `GET /api/icons`
+- `static/icons/`: the icons a group can be given, all of [Lucide](https://lucide.dev)'s (ISC, see its `LICENSE`), one
+  SVG file each, with Lucide's search keywords (`tags.json`) and the ones offered first (`common.txt`).
+  `GET /api/icons` lists them (`?q=` searches them). `uv run scripts/update_icons.py [version]` updates them to a
+  Lucide release
 
 `uv run dev.py` runs it anywhere (macOS included) on a made-up LAN, the host side faked, its state in `.dev-data/`.
 

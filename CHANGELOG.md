@@ -3,6 +3,16 @@
 All notable changes to Nabe. Versions follow [Semantic Versioning](https://semver.org); each is published as
 `ghcr.io/godric/nabe:<version>`.
 
+## Unreleased
+
+### Added
+
+- All of Lucide's icons, over 2,000, to choose a group's from: the common ones for a home network first (a laptop, a
+  router, a robot vacuum, an ESP32 board, ...), then all of them, scrolling, with a search field that matches their
+  names, then Lucide's keywords for them ("air conditioner" finds `air-vent`). Enter takes the first.
+- A colour for a group's icon, from nine, tinting it and its tile.
+- `scripts/update_icons.py` updates the icons to a Lucide release.
+
 ## 0.1.5 - 2026-12-20
 
 ### Added
